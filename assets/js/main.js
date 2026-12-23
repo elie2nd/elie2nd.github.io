@@ -202,4 +202,281 @@
       }
     }
   }
+
+  /* ---------- Image lightbox (click to zoom) ---------- */
+
+  var ZOOM_ICON =
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">' +
+    '<circle cx="7" cy="7" r="4.5"></circle>' +
+    '<path d="M10.5 10.5 14 14M7 4.8v4.4M4.8 7h4.4"></path>' +
+    '</svg>';
+
+  var lightbox = null;
+  var lightboxImg = null;
+  var lightboxStage = null;
+  var lightboxToggle = null;
+  var lightboxClose = null;
+  var lightboxOpenLink = null;
+  var lightboxTrigger = null;
+  var lightboxIsOriginal = false;
+  var lightboxDragState = null;
+  var lightboxDragMoved = false;
+  var savedBodyOverflow = null;
+  var savedBodyPaddingRight = null;
+
+  function lockBodyScroll() {
+    savedBodyOverflow = document.body.style.overflow;
+    savedBodyPaddingRight = document.body.style.paddingRight;
+    var scrollbar = window.innerWidth - document.documentElement.clientWidth;
+    if (scrollbar > 0) document.body.style.paddingRight = scrollbar + 'px';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function unlockBodyScroll() {
+    document.body.style.overflow = savedBodyOverflow || '';
+    document.body.style.paddingRight = savedBodyPaddingRight || '';
+    savedBodyOverflow = null;
+    savedBodyPaddingRight = null;
+  }
+
+  function setLightboxMode(mode) {
+    var original = mode === 'original';
+    lightboxIsOriginal = original;
+    if (!lightbox) return;
+    lightbox.classList.toggle('is-original', original);
+    lightboxToggle.textContent = original ? '화면 맞춤' : '원본 크기';
+    lightboxToggle.setAttribute('aria-pressed', original ? 'true' : 'false');
+    lightboxToggle.setAttribute('aria-label', original ? '화면 맞춤 보기로 전환' : '원본 크기로 보기');
+    if (original) {
+      window.requestAnimationFrame(function () {
+        if (!lightboxIsOriginal || !lightboxStage) return;
+        lightboxStage.scrollLeft = Math.max(0, Math.round((lightboxStage.scrollWidth - lightboxStage.clientWidth) / 2));
+        lightboxStage.scrollTop = 0;
+      });
+    } else {
+      lightboxStage.scrollLeft = 0;
+      lightboxStage.scrollTop = 0;
+    }
+  }
+
+  function closeLightbox() {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    lightbox.classList.remove('is-original');
+    lightboxIsOriginal = false;
+    lightboxStage.scrollLeft = 0;
+    lightboxStage.scrollTop = 0;
+    unlockBodyScroll();
+    var trigger = lightboxTrigger;
+    lightboxTrigger = null;
+    if (trigger && typeof trigger.focus === 'function') {
+      try {
+        trigger.focus({ preventScroll: true });
+      } catch (e) {
+        trigger.focus();
+      }
+    }
+  }
+
+  function openLightbox(sourceImg, trigger) {
+    createLightbox();
+    var src = sourceImg.currentSrc || sourceImg.src;
+    var alt = (sourceImg.getAttribute('alt') || '').trim();
+    lightboxImg.src = src;
+    lightboxImg.alt = alt;
+    lightboxOpenLink.href = src;
+    lightboxTrigger = trigger || null;
+    setLightboxMode('fit');
+    lockBodyScroll();
+    lightbox.hidden = false;
+    try {
+      lightboxClose.focus({ preventScroll: true });
+    } catch (e) {
+      lightboxClose.focus();
+    }
+  }
+
+  function createLightbox() {
+    if (lightbox) return;
+
+    lightbox = document.createElement('div');
+    lightbox.className = 'lightbox';
+    lightbox.id = 'image-lightbox';
+    lightbox.hidden = true;
+    lightbox.setAttribute('role', 'dialog');
+    lightbox.setAttribute('aria-modal', 'true');
+    lightbox.setAttribute('aria-label', '이미지 크게 보기');
+
+    var toolbar = document.createElement('div');
+    toolbar.className = 'lightbox-toolbar';
+
+    lightboxToggle = document.createElement('button');
+    lightboxToggle.type = 'button';
+    lightboxToggle.className = 'lightbox-btn lightbox-toggle';
+    lightboxToggle.textContent = '원본 크기';
+    lightboxToggle.setAttribute('aria-pressed', 'false');
+    lightboxToggle.setAttribute('aria-label', '원본 크기로 보기');
+
+    lightboxOpenLink = document.createElement('a');
+    lightboxOpenLink.className = 'lightbox-btn lightbox-original-link';
+    lightboxOpenLink.target = '_blank';
+    lightboxOpenLink.rel = 'noopener noreferrer';
+    lightboxOpenLink.textContent = '원본 열기';
+
+    lightboxClose = document.createElement('button');
+    lightboxClose.type = 'button';
+    lightboxClose.className = 'lightbox-btn lightbox-close';
+    lightboxClose.setAttribute('aria-label', '닫기');
+    lightboxClose.innerHTML = '&times;';
+
+    toolbar.appendChild(lightboxToggle);
+    toolbar.appendChild(lightboxOpenLink);
+    toolbar.appendChild(lightboxClose);
+
+    lightboxStage = document.createElement('div');
+    lightboxStage.className = 'lightbox-stage';
+
+    lightboxImg = document.createElement('img');
+    lightboxImg.className = 'lightbox-img';
+    lightboxImg.alt = '';
+    lightboxImg.draggable = false;
+    lightboxImg.addEventListener('click', function () {
+      if (lightboxDragMoved) {
+        lightboxDragMoved = false;
+        return;
+      }
+      if (!lightboxIsOriginal) setLightboxMode('original');
+    });
+    lightboxStage.appendChild(lightboxImg);
+
+    lightbox.appendChild(toolbar);
+    lightbox.appendChild(lightboxStage);
+    document.body.appendChild(lightbox);
+
+    lightboxToggle.addEventListener('click', function () {
+      setLightboxMode(lightboxIsOriginal ? 'fit' : 'original');
+    });
+    lightboxClose.addEventListener('click', closeLightbox);
+
+    lightbox.addEventListener('click', function (event) {
+      if (event.target !== lightbox && event.target !== lightboxStage) return;
+      if (lightboxDragMoved) {
+        lightboxDragMoved = false;
+        return;
+      }
+      closeLightbox();
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (!lightbox || lightbox.hidden) return;
+      if (event.key === 'Escape' || event.key === 'Esc') {
+        event.preventDefault();
+        closeLightbox();
+      }
+    });
+
+    /* Mouse drag to pan while viewing the original size */
+    lightboxStage.addEventListener('pointerdown', function (event) {
+      if (!lightboxIsOriginal) return;
+      if (event.target !== lightboxImg) return;
+      if (event.pointerType && event.pointerType !== 'mouse') return;
+      if (event.button !== 0) return;
+      lightboxDragState = {
+        startX: event.clientX,
+        startY: event.clientY,
+        left: lightboxStage.scrollLeft,
+        top: lightboxStage.scrollTop,
+        moved: false
+      };
+      lightboxStage.classList.add('is-dragging');
+    });
+
+    window.addEventListener('pointermove', function (event) {
+      if (!lightboxDragState) return;
+      var dx = event.clientX - lightboxDragState.startX;
+      var dy = event.clientY - lightboxDragState.startY;
+      if (!lightboxDragState.moved && (Math.abs(dx) > 3 || Math.abs(dy) > 3)) {
+        lightboxDragState.moved = true;
+      }
+      lightboxStage.scrollLeft = lightboxDragState.left - dx;
+      lightboxStage.scrollTop = lightboxDragState.top - dy;
+      event.preventDefault();
+    });
+
+    window.addEventListener('pointerup', function () {
+      if (!lightboxDragState) return;
+      var moved = lightboxDragState.moved;
+      lightboxDragState = null;
+      lightboxStage.classList.remove('is-dragging');
+      if (moved) {
+        lightboxDragMoved = true;
+        window.setTimeout(function () {
+          lightboxDragMoved = false;
+        }, 60);
+      }
+    });
+  }
+
+  function enhancePostImages() {
+    if (!content) return;
+    var images = content.querySelectorAll('img');
+    Array.prototype.forEach.call(images, function (img) {
+      if (img.closest('.img-zoom') || img.closest('.lightbox')) return;
+      var src = img.getAttribute('src');
+      if (!src) return;
+
+      var alt = (img.getAttribute('alt') || '').trim();
+      var figure = document.createElement('figure');
+      figure.className = 'img-zoom';
+
+      var parent = img.parentNode;
+      var paragraph =
+        parent && parent.tagName === 'P' && parent.children.length === 1 && !parent.textContent.trim()
+          ? parent
+          : null;
+      var link = img.closest('a');
+      var trigger;
+
+      if (link) {
+        trigger = link;
+        link.addEventListener('click', function (event) {
+          event.preventDefault();
+          openLightbox(img, link);
+        });
+      } else {
+        trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'img-zoom-button';
+        trigger.setAttribute('aria-label', (alt ? alt + ' — ' : '') + '크게 보기');
+        trigger.addEventListener('click', function () {
+          openLightbox(img, trigger);
+        });
+      }
+
+      var anchor = paragraph || img;
+      anchor.parentNode.insertBefore(figure, anchor);
+      if (paragraph) paragraph.parentNode.removeChild(paragraph);
+
+      if (!link) {
+        trigger.appendChild(img);
+      }
+      figure.appendChild(trigger);
+
+      var caption = document.createElement('figcaption');
+      caption.className = 'img-zoom-caption';
+      if (alt) {
+        var captionText = document.createElement('span');
+        captionText.className = 'img-zoom-alt';
+        captionText.textContent = alt;
+        caption.appendChild(captionText);
+      }
+      var hint = document.createElement('span');
+      hint.className = 'img-zoom-hint';
+      hint.innerHTML = ZOOM_ICON + '<span>클릭하면 크게 볼 수 있어요</span>';
+      caption.appendChild(hint);
+      figure.appendChild(caption);
+    });
+  }
+
+  enhancePostImages();
 })();

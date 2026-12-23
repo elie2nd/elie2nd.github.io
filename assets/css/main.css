@@ -644,6 +644,187 @@ html[data-theme="dark"] .icon-sun {
   height: auto;
   margin: 1.6em auto;
   border-radius: var(--radius-sm);
+  cursor: zoom-in;
+}
+
+/* ---------- Image zoom (click to enlarge) ---------- */
+
+.post-content .img-zoom {
+  margin: 1.6em 0;
+  padding: 0;
+}
+
+.post-content .img-zoom img {
+  margin: 0 auto;
+  cursor: zoom-in;
+}
+
+.img-zoom-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: zoom-in;
+}
+
+.img-zoom-button img {
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  transition: outline-color 0.15s ease;
+}
+
+.img-zoom-button:hover img,
+.img-zoom-button:focus-visible img {
+  outline-color: var(--accent);
+}
+
+.img-zoom-button:focus-visible {
+  outline: none;
+}
+
+.img-zoom-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  margin-top: 9px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.img-zoom-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.img-zoom-hint svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: rgba(0, 0, 0, 0.88);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox-toolbar {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+.lightbox-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.lightbox-btn:hover {
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.lightbox-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.lightbox-close {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.lightbox-stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 8px 16px 20px;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.lightbox-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 4px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  cursor: zoom-in;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+.lightbox.is-original .lightbox-stage {
+  display: block;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  cursor: grab;
+}
+
+.lightbox.is-original .lightbox-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.lightbox.is-original .lightbox-img {
+  max-width: none;
+  max-height: none;
+  margin: 0 auto;
+  cursor: grab;
+}
+
+.lightbox.is-original .lightbox-stage.is-dragging .lightbox-img {
+  cursor: grabbing;
 }
 
 .post-content table {
@@ -1141,6 +1322,31 @@ html[data-theme="dark"] .icon-sun {
     flex-direction: column;
     align-items: flex-start;
     padding: 20px 16px;
+  }
+
+  .img-zoom-caption {
+    font-size: 0.8rem;
+  }
+
+  .lightbox-toolbar {
+    gap: 6px;
+    padding: 10px 12px;
+  }
+
+  .lightbox-btn {
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+  }
+
+  .lightbox-close {
+    width: 44px;
+    height: 44px;
+    font-size: 1.6rem;
+  }
+
+  .lightbox-stage {
+    padding: 4px 8px 16px;
   }
 }
 
