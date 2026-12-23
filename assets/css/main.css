@@ -639,7 +639,10 @@ html[data-theme="dark"] .icon-sun {
 }
 
 .post-content img {
+  display: block;
+  max-width: 100%;
   height: auto;
+  margin: 1.6em auto;
   border-radius: var(--radius-sm);
 }
 

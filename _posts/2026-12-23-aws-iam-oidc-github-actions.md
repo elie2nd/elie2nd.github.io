@@ -19,6 +19,8 @@ OIDC(OpenID Connect) 연동은 이 구조를 바꾼다. 저장소에 저장하�
 
 전체 흐름은 여섯 단계다.
 
+![AWS IAM OIDC와 GitHub Actions 인증 흐름 다이어그램](/assets/images/2026-12-23-aws-iam-oidc-github-actions/oidc-architecture.png)
+
 1. 워크플로우 잡에 `permissions: id-token: write`가 있으면, 러너는 GitHub의 OIDC 공급자에게 ID 토큰을 요청할 수 있다. 이 권한은 저장소 자원을 수정하는 권한이 아니라, 토큰을 발급받아 외부 서비스 인증에 쓰는 권한이다.
 2. GitHub은 잡 컨텍스트로 서명된 JWT를 발급한다. 토큰에는 `iss`(발급자 `https://token.actions.githubusercontent.com`), `aud`(대상), `sub`(주체), 그리고 `ref`, `environment`, `repository`, `event_name` 같은 클레임이 들어간다.
 3. `aws-actions/configure-aws-credentials` 액션이 이 JWT를 `sts:AssumeRoleWithWebIdentity` API로 AWS STS에 제출한다. 기본 audience는 `sts.amazonaws.com`이다.
