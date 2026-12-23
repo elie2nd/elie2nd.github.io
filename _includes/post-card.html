@@ -1,0 +1,20 @@
+{% assign post = include.post %}
+{% assign minutes = post.content | number_of_words | divided_by: 250 | plus: 1 %}
+<article class="post-card">
+  <div class="post-card-meta">
+    <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y-%m-%d' }}</time>
+    {% for category in post.categories %}
+      <a class="chip chip-category" href="{{ '/categories/' | relative_url }}#{{ category | slugify }}">{{ category }}</a>
+    {% endfor %}
+  </div>
+  <h2 class="post-card-title">
+    <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+  </h2>
+  <p class="post-card-excerpt">{{ post.description | default: post.excerpt | strip_html | normalize_whitespace | truncate: 200 }}</p>
+  <div class="post-card-footer">
+    <span class="reading-time">{{ minutes }}분 읽기</span>
+    {% for tag in post.tags %}
+      <span class="chip chip-tag">#{{ tag }}</span>
+    {% endfor %}
+  </div>
+</article>

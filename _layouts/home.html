@@ -1,0 +1,26 @@
+---
+layout: default
+---
+<section class="hero">
+  <p class="hero-eyebrow">{{ site.tagline }}</p>
+  <h1 class="hero-title">{{ site.title }}</h1>
+  <p class="hero-desc">{{ site.description }}</p>
+</section>
+
+{{ content }}
+
+<section class="post-section" aria-labelledby="posts-heading">
+  <div class="section-head">
+    <h2 id="posts-heading">글 목록</h2>
+    <span class="count">{{ site.posts | size }} posts</span>
+  </div>
+  {% if site.posts.size > 0 %}
+  <div class="post-list">
+    {% for post in site.posts %}
+      {% include post-card.html post=post %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">아직 등록된 글이 없습니다.</p>
+  {% endif %}
+</section>

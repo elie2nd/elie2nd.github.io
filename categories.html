@@ -1,0 +1,62 @@
+---
+layout: page
+title: 카테고리 · 태그
+permalink: /categories/
+description: 글을 카테고리와 태그로 모아 봅니다.
+---
+{% assign categories = site.categories | sort %}
+<section class="taxonomy-section" id="categories">
+  <h2>카테고리</h2>
+  {% if categories.size > 0 %}
+  <div class="taxonomy-list">
+    {% for category in categories %}
+    {% assign name = category[0] %}
+    {% assign posts = category[1] %}
+    <section class="taxonomy-group" id="{{ name | slugify }}">
+      <h3>{{ name }} <span class="count">{{ posts | size }}</span></h3>
+      <ul>
+        {% for post in posts %}
+        <li>
+          <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y-%m-%d' }}</time>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p>아직 등록된 카테고리가 없습니다.</p>
+  {% endif %}
+</section>
+
+{% assign tags = site.tags | sort %}
+<section class="taxonomy-section" id="tags">
+  <h2>태그</h2>
+  {% if tags.size > 0 %}
+  <div class="tag-cloud">
+    {% for tag in tags %}
+    <a class="chip chip-tag" href="#tag-{{ tag[0] | slugify }}">#{{ tag[0] }} <span class="count">{{ tag[1] | size }}</span></a>
+    {% endfor %}
+  </div>
+  <div class="tag-groups">
+    {% for tag in tags %}
+    {% assign name = tag[0] %}
+    {% assign posts = tag[1] %}
+    <details class="tag-group" id="tag-{{ name | slugify }}"{% if forloop.first %} open{% endif %}>
+      <summary>#{{ name }} <span class="count">{{ posts | size }}</span></summary>
+      <ul>
+        {% for post in posts %}
+        <li>
+          <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y-%m-%d' }}</time>
+        </li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p>아직 등록된 태그가 없습니다.</p>
+  {% endif %}
+</section>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://elie2nd.github.io/sitemap.xml

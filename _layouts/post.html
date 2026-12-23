@@ -1,0 +1,51 @@
+---
+layout: default
+---
+<article class="post">
+  <header class="post-header">
+    <div class="post-meta">
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%Y년 %-m월 %-d일' }}</time>
+      <span class="dot" aria-hidden="true">·</span>
+      <span>{% assign word_count = page.content | number_of_words %}{{ word_count | divided_by: 250 | plus: 1 }}분 읽기</span>
+      {% if page.categories.size > 0 %}
+      <span class="dot" aria-hidden="true">·</span>
+      <span>{% for c in page.categories %}{{ c }}{% unless forloop.last %} / {% endunless %}{% endfor %}</span>
+      {% endif %}
+    </div>
+    <h1 class="post-title">{{ page.title }}</h1>
+    {% if page.description %}<p class="post-description">{{ page.description }}</p>{% endif %}
+    {% if page.categories.size > 0 or page.tags.size > 0 %}
+    <div class="post-terms">
+      {% for category in page.categories %}
+        <a class="chip chip-category" href="{{ '/categories/' | relative_url }}#{{ category | slugify }}">{{ category }}</a>
+      {% endfor %}
+      {% for tag in page.tags %}
+        <a class="chip chip-tag" href="{{ '/categories/' | relative_url }}#tag-{{ tag | slugify }}">#{{ tag }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </header>
+
+  <nav id="toc" class="toc" aria-label="목차" hidden></nav>
+
+  <div class="post-content" id="post-content">
+    {{ content }}
+  </div>
+
+  {% if page.previous.url or page.next.url %}
+  <nav class="post-nav" aria-label="이전 글과 다음 글">
+    {% if page.previous.url %}
+    <a class="prev" href="{{ page.previous.url | relative_url }}">
+      <span class="nav-label">이전 글</span>
+      <span class="nav-title">{{ page.previous.title }}</span>
+    </a>
+    {% endif %}
+    {% if page.next.url %}
+    <a class="next" href="{{ page.next.url | relative_url }}">
+      <span class="nav-label">다음 글</span>
+      <span class="nav-title">{{ page.next.title }}</span>
+    </a>
+    {% endif %}
+  </nav>
+  {% endif %}
+</article>

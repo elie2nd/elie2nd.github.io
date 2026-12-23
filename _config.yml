@@ -1,0 +1,63 @@
+# Site settings
+title: elie2nd.log
+tagline: AWS · DevOps · Cloud
+description: >-
+  AWS와 DevOps, 클라우드 인프라를 공부하고 운영하며 정리한 기술 기록입니다.
+  운영에서 마주친 문제와 해결 과정을 중심으로 씁니다.
+lang: ko-KR
+timezone: Asia/Seoul
+
+url: https://elie2nd.github.io
+baseurl: ""
+
+author:
+  name: elie2nd
+  url: https://github.com/elie2nd
+
+# Build settings
+markdown: kramdown
+highlighter: rouge
+
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+  syntax_highlighter_opts:
+    css_class: highlight
+    block:
+      line_numbers: false
+  auto_ids: true
+  toc_levels: 1..3
+  hard_wrap: false
+  entity_output: as_char
+
+permalink: /posts/:year/:month/:day/:title/
+
+# GitHub Pages whitelisted plugins
+plugins:
+  - jekyll-feed
+  - jekyll-sitemap
+  - jekyll-seo-tag
+
+feed:
+  posts_limit: 20
+
+show_excerpts: true
+
+defaults:
+  - scope:
+      path: ""
+      type: "posts"
+    values:
+      layout: "post"
+  - scope:
+      path: ""
+      type: "pages"
+    values:
+      layout: "page"
+
+exclude:
+  - README.md
+  - .gitignore
+  - vendor
+  - node_modules
+  - .bundle

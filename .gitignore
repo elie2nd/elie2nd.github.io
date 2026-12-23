@@ -1,0 +1,15 @@
+# Jekyll build output and caches
+_site/
+.jekyll-cache/
+.jekyll-metadata
+.sass-cache/
+
+# Local tooling
+.bundle/
+vendor/
+node_modules/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
